@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEM INSPIRA</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  background: #0d1117;
+  color: #ffffff;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+}
+.container {display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding:20px;}
+.card {
+  background: #161b22;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+.hero h1 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 1px;
+}
+
+.hero p {
+  font-size: 12px;
+  color: #8b949e;
+}
+
+p {
+  color: #8b949e;
+}
+/* WARNA DI-APPLY (tanpa ubah layout) */
+.btn {padding:10px;border:none;border-radius:5px;cursor:pointer;margin:5px;}
+.btn-primary {
+  background: #f97316;
+  color: white;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background: #ea580c;
+  transform: scale(1.05);
+}
+
+.status {padding:5px 10px;border-radius:20px;font-size:12px;}
+.done {background:#238636;}
+.process {background:#d29922;}
+.pending {background:#da3633;}
+
+input, textarea, select {
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border-radius:5px;
+  border:none;
+  background:#0d1117;
+  color:white;
+}
+
+.hero {
+  text-align: center;
+}
+
+.paslon {
+  width: 200px;
+  margin-top: 10px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+filter: drop-shadow(0 0 20px rgba(249,115,22,0.4));
+}
+
+h3 {color:#ffffff;}
+p {color:#8b949e;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HERO -->
+<div class="card hero">
+<h1>BEM BUKAN SEKADAR JANJI</h1>
+<p>Sistem transparansi mahasiswa</p>
+
+<img src="paslon.png" class="paslon">
+
+<p><span style="color:#2f81f7">01</span> | Kritis - Berani - Berpihak</p>
+</div>
+
+<!-- TRACKING -->
+<div class="card">
+<h3>Tracking Kinerja</h3>
+<div id="trackingList"></div>
+</div>
+
+<!-- FORM -->
+<div class="card">
+<h3>Kirim Aspirasi</h3>
+<input type="text" id="nama" placeholder="Nama (opsional)">
+
+<select id="prodi">
+<option>Ilmu Komunikasi</option>
+<option>Ilmu Politik</option>
+</select>
+
+<textarea id="pesan" placeholder="Tulis aspirasi"></textarea>
+<button class="btn btn-primary" onclick="kirimWA()">Kirim</button>
+</div>
+
+<!-- CHART -->
+<div class="card">
+<h3>Transparansi Anggaran</h3>
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<script>
+let defaultData = {
+  "Advokasi UKT": "Proses",
+  "Forum Aspirasi": "Selesai",
+  "Transparansi Dana": "Belum"
+};
+
+let dataStatus = JSON.parse(localStorage.getItem('bemData')) || defaultData;
+
+function renderTracking() {
+  let html = "";
+  for (let key in dataStatus) {
+    let cls = dataStatus[key] === 'Selesai' ? 'done' :
+              dataStatus[key] === 'Proses' ? 'process' : 'pending';
+
+    html += `
+      <div style="display:flex;justify-content:space-between;margin:8px 0;">
+        <span>${key}</span>
+        <span class="status ${cls}">${dataStatus[key]}</span>
+      </div>
+    `;
+  }
+  document.getElementById("trackingList").innerHTML = html;
+}
+
+renderTracking();
+
+function kirimWA() {
+  let nama = document.getElementById("nama").value;
+  let prodi = document.getElementById("prodi").value;
+  let pesan = document.getElementById("pesan").value;
+
+  let text = `Aspirasi Mahasiswa:%0A\nNama: ${nama}%0A\nProdi: ${prodi}%0A\nPesan: ${pesan}`;
+
+  let url = `https://wa.me/6285718596243?text=${text}`;
+  window.open(url, '_blank');
+}
+
+new Chart(document.getElementById('chart'), {
+  type: 'bar',
+  data: {
+    labels: ['Kegiatan A', 'Kegiatan B', 'Kegiatan C'],
+    datasets: [{
+      label: 'Anggaran (Juta)',
+      data: [50, 60, 40]
+    }]
+  },
+  options: {
+    plugins: {legend: {labels: {color: 'white'}}},
+    scales: {
+      x: {ticks: {color: 'white'}},
+      y: {ticks: {color: 'white'}}
+    }
+  }
+});
+</script>
+
+</body>
+</html>
